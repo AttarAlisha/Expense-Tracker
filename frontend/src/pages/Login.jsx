@@ -33,31 +33,38 @@ function Login() {
     return !next.email && !next.password
   }
 
-  const handleSubmit = async (e) => {
-    e.preventDefault()
-    setFormError('')
-    setTouched({ email: true, password: true })
+const handleSubmit = async (e) => {
+  e.preventDefault()
+  setFormError('')
+  setTouched({ email: true, password: true })
 
-    const ok = validate()
-    if (!ok) return
+  const ok = validate()
+  if (!ok) return
 
-    try {
-      setLoading(true)
-      const { data } = await axios.post(API, {
-        email: email.trim(),
-        password,
-      })
+  try {
+    setLoading(true)
+    const { data } = await axios.post(API, {
+      email: email.trim(),
+      password,
+    })
 
-      localStorage.setItem('token', data.token)
-      localStorage.setItem('user', JSON.stringify(data.user))
+    localStorage.setItem('token', data.token)
+    localStorage.setItem('user', JSON.stringify(data.user))
+    localStorage.setItem('role', data.user.role)
 
+    // ✅ Role-based redirect
+    if (data.user.role === "admin") {
+      navigate("/admin", { replace: true })
+    } else {
       navigate(redirectTo, { replace: true })
-    } catch (err) {
-      setFormError(err.response?.data?.message || 'Login failed')
-    } finally {
-      setLoading(false)
     }
+
+  } catch (err) {
+    setFormError(err.response?.data?.message || 'Login failed')
+  } finally {
+    setLoading(false)
   }
+}
 
   return (
     <div className="auth-container">
@@ -93,27 +100,33 @@ function Login() {
             )}
           </div>
 
-          <div className="field">
-            <label className="auth-label" htmlFor="password">
-              Password
-            </label>
-            <input
-              id="password"
-              type="password"
-              className="auth-input"
-              placeholder="Your password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              onBlur={() => {
-                setTouched((prev) => ({ ...prev, password: true }))
-                validate()
-              }}
-              autoComplete="current-password"
-            />
-            {touched.password && fieldErrors.password && (
-              <p className="auth-error">{fieldErrors.password}</p>
-            )}
-          </div>
+              <div className="field">
+                <label className="auth-label" htmlFor="password">
+                  Password
+                </label>
+                <input
+                  id="password"
+                  type="password"
+                  className="auth-input"
+                  placeholder="Your password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  onBlur={() => {
+                    setTouched((prev) => ({ ...prev, password: true }))
+                    validate()
+                  }}
+                  autoComplete="current-password"
+                />
+                {touched.password && fieldErrors.password && (
+                  <p className="auth-error">{fieldErrors.password}</p>
+                )}
+              </div>
+
+              <div className="forgot-wrapper">
+                <Link to="/forgot-password" className="forgot-link">
+                  Forgot Password?
+                </Link>
+              </div>
 
           {formError && <p className="auth-error">{formError}</p>}
 

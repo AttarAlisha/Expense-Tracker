@@ -10,19 +10,33 @@ function TransactionList({
   const ITEMS_PER_PAGE = 4;
 
   const [currentPage, setCurrentPage] = useState(1);
+  const [filter, setFilter] = useState("all"); // all | income | expense
 
-  // Reset to page 1 if transactions change
+  // Reset page when transactions or filter changes
   useEffect(() => {
     setCurrentPage(1);
-  }, [transactions]);
+  }, [transactions, filter]);
 
-  const totalPages = Math.ceil(transactions.length / ITEMS_PER_PAGE);
+  // ✅ Filtered transactions
+  const filteredTransactions = useMemo(() => {
+    if (filter === "income") {
+      return transactions.filter((t) => t.amount > 0);
+    }
+    if (filter === "expense") {
+      return transactions.filter((t) => t.amount < 0);
+    }
+    return transactions;
+  }, [transactions, filter]);
+
+  const totalPages = Math.ceil(
+    filteredTransactions.length / ITEMS_PER_PAGE
+  );
 
   const currentTransactions = useMemo(() => {
     const start = (currentPage - 1) * ITEMS_PER_PAGE;
     const end = start + ITEMS_PER_PAGE;
-    return transactions.slice(start, end);
-  }, [transactions, currentPage]);
+    return filteredTransactions.slice(start, end);
+  }, [filteredTransactions, currentPage]);
 
   const nextPage = () => {
     if (currentPage < totalPages) {
@@ -38,12 +52,40 @@ function TransactionList({
 
   return (
     <section className="list-section">
-      <h3 className="list-title">Transactions</h3>
+      <div className="list-header">
+        <h3 className="list-title">Transactions</h3>
+
+        {/* ✅ Filter Buttons */}
+        <div className="filter-buttons">
+          <button
+            className={filter === "all" ? "filter-btn active" : "filter-btn"}
+            onClick={() => setFilter("all")}
+          >
+            All
+          </button>
+
+          <button
+            className={filter === "income" ? "filter-btn active" : "filter-btn"}
+            onClick={() => setFilter("income")}
+          >
+            Income
+          </button>
+
+          <button
+            className={
+              filter === "expense" ? "filter-btn active" : "filter-btn"
+            }
+            onClick={() => setFilter("expense")}
+          >
+            Expense
+          </button>
+        </div>
+      </div>
 
       {loading ? (
         <p className="muted">Loading…</p>
-      ) : transactions.length === 0 ? (
-        <p className="muted">No transactions yet.</p>
+      ) : filteredTransactions.length === 0 ? (
+        <p className="muted">No transactions found.</p>
       ) : (
         <>
           <ul className="transaction-list">
@@ -57,22 +99,18 @@ function TransactionList({
                     isIncome ? "income" : "expense"
                   }`}
                 >
-                  {/* Left Info */}
                   <div className="transaction-info">
-                    <span className="transaction-text">
-                      {t.text}
-                    </span>
+                    <span className="transaction-text">{t.text}</span>
 
                     <small className="transaction-date">
                       {new Date(t.createdAt).toLocaleDateString("en-IN")}
                     </small>
                   </div>
 
-                  {/* Right Side */}
                   <div className="transaction-right">
                     <span className="transaction-amount">
                       {isIncome ? "+" : "-"}
-                      {formatINR(t.amount)}
+                      {formatINR(Math.abs(t.amount))}
                     </span>
 
                     <div className="actions">
@@ -81,7 +119,6 @@ function TransactionList({
                           type="button"
                           className="btn-edit"
                           onClick={() => onEdit(t)}
-                          title="Edit"
                         >
                           🖍
                         </button>
@@ -91,7 +128,6 @@ function TransactionList({
                         type="button"
                         className="btn-delete"
                         onClick={() => onDelete(t._id)}
-                        title="Delete"
                       >
                         ×
                       </button>
@@ -102,7 +138,6 @@ function TransactionList({
             })}
           </ul>
 
-          {/* Pagination Controls */}
           {totalPages > 1 && (
             <div className="pagination">
               <button

@@ -317,6 +317,21 @@
   color: #842029;
 }
 
+.forgot-wrapper {
+  text-align: right;
+  margin-bottom: 10px;
+}
+
+.forgot-link {
+  font-size: 14px;
+  text-decoration: none;
+  color: #007bff;
+}
+
+.forgot-link:hover {
+  text-decoration: underline;
+}
+
 .btn-submit {
   width: 40%;
   padding: 0.8rem 1.1rem;
@@ -393,6 +408,43 @@
   font-weight: 600;
   font-size: 0.95rem;
 }
+
+/* Header alignment */
+.list-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Filter buttons container */
+.filter-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+/* Filter button style */
+.filter-btn {
+  padding: 6px 12px;
+  border: 1px solid #ccc;
+  background-color: #ffffff;   /* White background */
+  color: #333;                 /* Dark text */
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+/* Hover */
+.filter-btn:hover {
+  background-color: #f1f1f1;
+}
+
+/* Active button */
+.filter-btn.active {
+  background-color: #b86a3d;   /* Your theme color */
+  color: #ffffff;              /* White text */
+  border-color: #b86a3d;
+}
+
 
 .transaction-item.income .transaction-amount {
   color: #198754;
