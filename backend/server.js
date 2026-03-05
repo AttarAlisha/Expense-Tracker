@@ -42,7 +42,7 @@ const createAdmin = async () => {
     const adminExists = await User.findOne({ email: "xpnsspprt@gmail.com" });
 
     if (!adminExists) {
-      const hashedPassword = await bcrypt.hash("Alisha*291004", 10);
+      const hashedPassword = await bcrypt.hash("addPassword", 10);
 
       await User.create({
         name: "Admin",
